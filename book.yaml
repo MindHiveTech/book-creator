@@ -1,0 +1,23 @@
+# Your book's settings. Change the text after each colon, then save.
+# Keep the quotes around anything that has a colon or a # in it.
+
+title: "Your Book Title"
+subtitle: "A short line that says what the book is about"
+author: "Your Name"
+year: 2026
+
+# Page size: 6x9 (standard paperback), letter, or a4
+size: 6x9
+
+# Look: light (dark text on a white page) or dark (light text on a dark page)
+theme: light
+
+# Colour for chapter titles, headings and links. Six hex digits, in quotes.
+accent_color: "2F6F8F"
+
+# Cover picture, shown as the first page of the PDF and as the EPUB cover.
+# Upload your own to assets/images/ and change the name here, or delete this line for no cover.
+cover_image: assets/images/cover.png
+
+# Put a table of contents after the title page? true or false
+toc: true

@@ -1,0 +1,175 @@
+% book-creator PDF template for Pandoc + LuaLaTeX.
+% Everything an author can change comes from book.yaml; only maintainers edit this file.
+\documentclass[11pt,oneside,openany]{book}
+
+% ---- Page geometry (from book.yaml `size`) ----------------------------------
+\usepackage[$for(geometry)$$geometry$$sep$,$endfor$]{geometry}
+
+% ---- Colours (from book.yaml `theme` and `accent_color`) ---------------------
+\usepackage[table]{xcolor}
+\definecolor{AccentColor}{HTML}{$accent$}
+$if(dark)$
+\definecolor{PageColor}{HTML}{1E252D}
+\definecolor{TextColor}{HTML}{F2EEE8}
+\definecolor{MutedColor}{HTML}{A9B2BD}
+\definecolor{ShadeColor}{HTML}{2A333D}
+\definecolor{RuleColor}{HTML}{3C4752}
+$else$
+\definecolor{PageColor}{HTML}{FFFFFF}
+\definecolor{TextColor}{HTML}{1F2933}
+\definecolor{MutedColor}{HTML}{5C6670}
+\definecolor{ShadeColor}{HTML}{F3F4F6}
+\definecolor{RuleColor}{HTML}{D5D9DE}
+$endif$
+
+% ---- Fonts (bundled in theme/fonts, all SIL Open Font Licence) ---------------
+\usepackage{fontspec}
+\defaultfontfeatures{Ligatures=TeX}
+\setmainfont{LibertinusSerif}[
+  Path=$fontsdir$, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setsansfont{Inter}[
+  Path=$fontsdir$, Extension=.otf,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+\setmonofont{JetBrainsMono}[
+  Path=$fontsdir$, Extension=.ttf, Scale=0.86,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+
+% ---- Packages Pandoc output relies on ---------------------------------------
+\usepackage{amssymb}        % task-list boxes
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+% Pandoc marks caption-less tables with \LTcaptype{none}; longtable 2024+ then
+% steps a counter of that name, so give it one. Harmless and invisible.
+\newcounter{none}
+% caption package deliberately not loaded: it conflicts with longtable under this setup
+\usepackage{fancyvrb}
+\usepackage{framed}
+\usepackage{soul}           % strikeout
+\usepackage{luacolor,lua-ul}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[unicode,colorlinks,breaklinks,pdfborder={0 0 0},
+  linkcolor=AccentColor,urlcolor=AccentColor,citecolor=AccentColor,
+  pdftitle={$title$},pdfauthor={$author$}$if(subtitle)$,pdfsubject={$subtitle$}$endif$]{hyperref}
+\usepackage{bookmark}
+\urlstyle{same}
+
+% Pandoc helpers
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{%
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+\makeatother
+$if(highlighting-macros)$
+$highlighting-macros$
+$endif$
+\definecolor{shadecolor}{named}{ShadeColor}
+\makeatletter
+\@ifundefined{Shaded}{\newenvironment{Shaded}{\begin{snugshade}\small}{\end{snugshade}}}%
+  {\renewenvironment{Shaded}{\begin{snugshade}\small}{\end{snugshade}}}
+\makeatother
+% Code blocks use listings (Pandoc --syntax-highlighting=idiomatic) because it wraps long lines
+% and is present in the pandoc/latex image; fvextra is not.
+\usepackage{listings}
+\newcommand{\passthrough}[1]{#1}
+\lstset{defaultdialect=[5.3]Lua}
+\lstset{defaultdialect=[x86masm]Assembler}
+\lstset{basicstyle=\ttfamily\small\color{TextColor},backgroundcolor=\color{ShadeColor},
+  breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,frame=none,xleftmargin=6pt,xrightmargin=6pt,
+  framexleftmargin=6pt,framexrightmargin=6pt,aboveskip=0.9em,belowskip=0.9em,
+  keywordstyle=\color{AccentColor},stringstyle=\color{AccentColor},commentstyle=\color{MutedColor}}
+
+\setlength{\parskip}{0.6em}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+
+% ---- Headings: unnumbered, big, in the accent colour -------------------------
+\setcounter{secnumdepth}{-\maxdimen}
+\setcounter{tocdepth}{$if(toc-depth)$$toc-depth$$else$2$endif$}
+\makeatletter
+\renewcommand{\@makechapterhead}[1]{%
+  \vspace*{36pt}%
+  {\parindent\z@\raggedright\sffamily\bfseries\fontsize{26}{32}\selectfont\color{AccentColor}#1\par}%
+  \vspace{8pt}{\color{AccentColor}\rule{\textwidth}{1.5pt}}\par\vspace{28pt}}
+\renewcommand{\@makeschapterhead}[1]{%
+  \vspace*{36pt}%
+  {\parindent\z@\raggedright\sffamily\bfseries\fontsize{26}{32}\selectfont\color{AccentColor}#1\par}%
+  \vspace{8pt}{\color{AccentColor}\rule{\textwidth}{1.5pt}}\par\vspace{28pt}}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}{1.4ex \@plus .2ex}%
+  {\sffamily\bfseries\Large\color{AccentColor}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.6ex \@plus -1ex \@minus -.2ex}{1ex \@plus .2ex}%
+  {\sffamily\bfseries\large\color{TextColor}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-2.2ex \@plus -1ex \@minus -.2ex}{0.8ex \@plus .2ex}%
+  {\sffamily\bfseries\normalsize\color{MutedColor}}}
+\makeatother
+\renewcommand{\contentsname}{Contents}
+
+% ---- Quotes: italic with an accent bar on the left ---------------------------
+\renewenvironment{quote}{%
+  \def\FrameCommand{{\color{AccentColor}\vrule width 3pt}\hspace{12pt}}%
+  \MakeFramed{\advance\hsize-\width\FrameRestore}\itshape\color{MutedColor}}%
+  {\endMakeFramed}
+
+% ---- Tables -----------------------------------------------------------------
+\arrayrulecolor{RuleColor}
+\setlength{\LTpre}{0.6em}\setlength{\LTpost}{0.6em}
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+
+\begin{document}
+\pagecolor{PageColor}\color{TextColor}
+\pagestyle{plain}
+
+$if(cover-image)$
+% The cover is drawn as the background of page 1, scaled to fit the page and
+% centred, so no geometry change (and no stray blank page) is needed.
+\AddToHookNext{shipout/background}{%
+  \put(0,0){\raisebox{-\paperheight}{\vbox to\paperheight{\vfil
+    \hbox to\paperwidth{\hfil\includegraphics[width=\paperwidth,height=\paperheight,keepaspectratio]{$cover-image$}\hfil}%
+  \vfil}}}}
+\thispagestyle{empty}\mbox{}\newpage
+$endif$
+
+% Title page
+\thispagestyle{empty}
+\begin{center}
+\vspace*{0.18\textheight}
+{\color{AccentColor}\rule{0.25\textwidth}{2pt}}\par\vspace{24pt}
+{\sffamily\bfseries\fontsize{30}{36}\selectfont $title$\par}
+$if(subtitle)$\vspace{14pt}{\sffamily\Large\color{MutedColor}$subtitle$\par}$endif$
+\vfill
+{\sffamily\large $author$\par}
+$if(date)$\vspace{6pt}{\sffamily\color{MutedColor}$date$\par}$endif$
+\vspace{0.08\textheight}
+\end{center}
+\newpage
+
+\frontmatter
+$if(toc)$
+\tableofcontents
+\newpage
+$endif$
+\mainmatter
+
+$body$
+
+\end{document}

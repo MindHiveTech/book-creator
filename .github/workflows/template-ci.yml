@@ -1,0 +1,43 @@
+# Maintainer checks for the template itself. Books made from the template
+# skip this workflow entirely (see the `if` below), so authors never see it.
+name: Template CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    name: Unit tests
+    if: github.repository == 'MindHiveTech/book-creator'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest
+      - run: pytest -q
+
+  sample-book:
+    name: Sample book builds
+    if: github.repository == 'MindHiveTech/book-creator'
+    runs-on: ubuntu-latest
+    container:
+      image: pandoc/latex:3.14
+    steps:
+      - uses: actions/checkout@v4
+      - run: apk add --no-cache python3 py3-yaml
+      - run: python3 scripts/build.py build
+      - name: Nothing from the source book remains
+        run: |
+          set -eu
+          if grep -ri --exclude-dir=.git --exclude-dir=build --exclude-dir=dist --exclude=template-ci.yml --exclude=MAINTAINERS.md -e 'invisible team' -e 'invisible-team' -e 'itm-' . ; then
+            echo "Source-book text found in the template"; exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sample-book
+          path: dist/
+          retention-days: 7

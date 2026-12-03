@@ -1,0 +1,84 @@
+# Builds the book every time a chapter, picture or book.yaml changes, then
+# attaches book.pdf and book.epub to the "latest" release of this repository.
+# Nothing here needs a secret: GITHUB_TOKEN is provided by GitHub automatically.
+name: Build book
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manuscript/**"
+      - "assets/**"
+      - "book.yaml"
+      - "theme/**"
+      - "scripts/**"
+      - ".github/workflows/build-book.yml"
+  workflow_dispatch:
+
+# A newer save cancels an older build that is still running.
+concurrency:
+  group: build-book
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Typeset PDF and EPUB
+    runs-on: ubuntu-latest
+    container:
+      image: pandoc/latex:3.14
+    steps:
+      - name: Get the manuscript
+        uses: actions/checkout@v4
+
+      - name: Add Python to the typesetting image
+        run: apk add --no-cache python3 py3-yaml
+
+      - name: Check the manuscript
+        run: python3 scripts/build.py validate
+
+      - name: Build the book
+        run: python3 scripts/build.py build
+
+      - name: Keep the files with this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: book
+          path: |
+            dist/book.pdf
+            dist/book.epub
+          retention-days: 14
+
+  release:
+    name: Attach to the Latest release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the repository
+        uses: actions/checkout@v4
+
+      - name: Fetch the built files
+        uses: actions/download-artifact@v4
+        with:
+          name: book
+          path: dist
+
+      - name: Update the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          TITLE=$(python3 -c 'import yaml,sys; print((yaml.safe_load(open("book.yaml")) or {}).get("title","Book"))' 2>/dev/null || echo Book)
+          git tag -f latest
+          git push -f origin latest
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "$TITLE (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download book.pdf or book.epub below."
+          else
+            gh release create latest --title "$TITLE (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download book.pdf or book.epub below."
+          fi
+          gh release upload latest dist/book.pdf dist/book.epub --clobber
+          echo "## Your book is ready" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Download it from the **Latest** release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/latest" >> "$GITHUB_STEP_SUMMARY"

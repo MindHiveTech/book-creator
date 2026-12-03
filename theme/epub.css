@@ -1,0 +1,19 @@
+/* book-creator EPUB stylesheet. {{accent}} is replaced with accent_color from book.yaml. */
+body { font-family: Georgia, "Times New Roman", serif; line-height: 1.5; margin: 0 5%; }
+h1, h2, h3, h4 { font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.2; }
+h1 { color: {{accent}}; font-size: 2em; margin-top: 2em; padding-bottom: 0.3em; border-bottom: 2px solid {{accent}}; }
+h2 { color: {{accent}}; font-size: 1.4em; margin-top: 1.8em; }
+h3 { font-size: 1.15em; margin-top: 1.4em; }
+p { margin: 0 0 0.8em 0; }
+a { color: {{accent}}; }
+blockquote { margin: 1em 0; padding: 0.2em 1em; border-left: 4px solid {{accent}}; font-style: italic; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.9em; }
+pre { padding: 0.8em; background: #F3F4F6; overflow-x: auto; font-size: 0.85em; }
+img { max-width: 100%; height: auto; }
+figure { margin: 1.2em 0; text-align: center; }
+figcaption { font-size: 0.9em; color: #555; font-style: italic; margin-top: 0.3em; }
+table { border-collapse: collapse; margin: 1em 0; width: 100%; }
+th, td { padding: 0.4em 0.6em; border-bottom: 1px solid #ccc; text-align: left; }
+th { border-bottom: 2px solid {{accent}}; }
+.page-break { page-break-before: always; break-before: page; }
+#title-block-header, .titlepage { text-align: center; margin-top: 30%; }
