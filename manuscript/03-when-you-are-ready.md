@@ -43,6 +43,16 @@ If the manuscript already exists in Google Docs or Word, you do not need to past
 
 The import works best when chapter titles use the Heading 1 style, sections use Heading 2, the book title and your name are left out of the body, pictures have alt text, and a horizontal line marks each place you want a page break. The summary of the import run, under **Actions**, lists every file it created and anything worth checking.
 
+## Making changes later
+
+Once your chapters are in the `manuscript` folder there are two good ways to change them, and the size of the change decides which.
+
+For small changes, edit in the browser. Open the chapter, press the pencil icon, change the words, and press **Commit changes**. A **Preview** tab next to **Edit** shows how the formatting will look before you save. Fixing a typo or adding a paragraph needs no formatting marks at all.
+
+For a bigger rewrite, keep working where you wrote the book, export the whole thing again, and upload the new export to `inbox` just as you did the first time. The chapters are replaced with the new version and the old ones are moved to the `archive` folder, so nothing is lost.
+
+Choose one home for your words, though. If you edit a chapter in the browser and later upload a fresh export from your word processor, the browser edits are not in the new version. They are still in `archive`, but you would have to copy them across by hand. Most people keep the word processor as the master copy until the book is finished, then switch to the browser for the final tidying.
+
 ## What happens when you save
 
 Each time you press **Commit changes** on a chapter, a picture or the settings file, a small robot in the background does four things:

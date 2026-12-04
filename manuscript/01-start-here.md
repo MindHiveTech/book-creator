@@ -20,7 +20,7 @@ Everything under that line, until the end of the file, belongs to that chapter.
 
 1. **Make your copy.** On the template page, press **Use this template** and give your book a name. The copy can be private.
 2. **Fill in the settings.** Open `book.yaml`, change the title, subtitle, author and year, and press **Commit changes**.
-3. **Write.** Open the `manuscript` folder and edit the chapter files, or add new ones. Put pictures in `assets/images`.
+3. **Write.** Open the `manuscript` folder and edit the chapter files, or add new ones. Put pictures in `assets/images`. If the book already exists in Google Docs, Word or another program, export it and upload the export to the `inbox` folder instead; chapter three explains how.
 4. **Wait for the tick.** Every time you save, the book rebuilds. A green tick next to the latest change means it worked. This takes a few minutes.
 5. **Download.** On the right side of the repository page, under **Releases**, open **Latest** and download `book.pdf` or `book.epub`.
 
