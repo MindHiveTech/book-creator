@@ -36,6 +36,15 @@ To add pictures, open the `assets/images` folder, press **Add file**, then **Upl
 
 <!-- screenshot: docs/images/step-3-manuscript.png — the manuscript folder with the sample chapters and the Add file menu open -->
 
+#### Already written it in Google Docs or Word?
+
+You do not have to paste chapters one by one. Export the whole book (Google Docs: **File > Download > Markdown**; Word: save as **.docx**), open the `inbox` folder, press **Add file > Upload files**, and commit. Within a minute the export is split into one chapter file per heading, the pictures are saved to `assets/images`, and a build starts. The import run's summary (under **Actions**) lists the files it made and anything to check. Tips for a clean import:
+
+- Use the Heading 1 style for chapter titles and Heading 2 for sections. Bold text that only looks like a heading stays a paragraph.
+- Keep the book title and your name out of the body; they come from `book.yaml`.
+- Insert a horizontal line (in Google Docs: **Insert > Horizontal line**) wherever you want a page break.
+- Give pictures alt text; it becomes the caption.
+
 ### 4. Wait for the green tick
 
 Every time you save a chapter, a picture or the settings file, your book is rebuilt. A yellow dot next to the latest change means it is working. A green tick means it is done. This takes between two and five minutes.

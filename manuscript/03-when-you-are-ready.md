@@ -37,6 +37,12 @@ The template ships with a plain placeholder cover so you can see where it goes. 
 
 To publish without a cover, delete the `cover_image` line.
 
+## Bringing in a book you have already written
+
+If the manuscript already exists in Google Docs or Word, you do not need to paste it chapter by chapter. Export the whole document (Google Docs: **File > Download > Markdown**; Word: save as **.docx**), open the `inbox` folder on the repository page, press **Add file**, then **Upload files**, and commit. A minute later the export has been split into one chapter file per heading, the pictures are in `assets/images`, and a build is running.
+
+The import works best when chapter titles use the Heading 1 style, sections use Heading 2, the book title and your name are left out of the body, pictures have alt text, and a horizontal line marks each place you want a page break. The summary of the import run, under **Actions**, lists every file it created and anything worth checking.
+
 ## What happens when you save
 
 Each time you press **Commit changes** on a chapter, a picture or the settings file, a small robot in the background does four things:

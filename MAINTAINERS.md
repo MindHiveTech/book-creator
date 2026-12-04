@@ -14,8 +14,12 @@ Authors never need this file. It is for whoever looks after the template.
 | `theme/filters/pagebreak.lua` | Turns a `---` horizontal rule into a page break for PDF and EPUB. |
 | `theme/fonts/` | Libertinus Serif, Inter, JetBrains Mono (Regular, Bold, Italic, BoldItalic) with their OFL texts. |
 | `scripts/build.py` | Entry point. `validate` or `build [--pdf] [--epub]`. |
+| `scripts/import.py` | Entry point for the inbox importer; `scripts/bookbuild/importer.py` does the work. |
+| `inbox/` | Where authors upload a Google Docs Markdown export or a .docx. Only `README.md` lives there permanently. |
+| `archive/` | Where the importer moves processed uploads and any chapters it replaced. Not built. |
 | `scripts/bookbuild/` | `config.py` (book.yaml to Pandoc options), `validate.py` (plain-language checks), `build.py` (assemble, run Pandoc). |
 | `.github/workflows/build-book.yml` | The author-facing workflow: validate, build, upload artifact, update the `latest` release. |
+| `.github/workflows/import-manuscript.yml` | Runs the importer on a push that touches `inbox/`, commits the result as github-actions[bot], then dispatches the build workflow. |
 | `.github/workflows/template-ci.yml` | Unit tests and a sample build on PRs. Skipped outside `MindHiveTech/book-creator`. |
 
 ## How a build runs
@@ -30,6 +34,18 @@ The build job runs inside `pandoc/latex:3.14` (Alpine, TeX Live, LuaLaTeX). It h
 
 `\newcounter{none}` in the template is deliberate: Pandoc wraps caption-less tables in `\def\LTcaptype{none}` and longtable 2024+ steps a counter of that name.
 
+## How an import runs
+
+1. A push touching `inbox/` (other than its README) starts `import-manuscript.yml` on a plain `ubuntu-latest` runner, which has Pandoc preinstalled.
+2. `import_file` reads each `.md` or `.docx` in `inbox/`. A `.docx` is first converted with `pandoc -t gfm-raw_html --extract-media`.
+3. Pictures are pulled out: Google's Markdown export embeds them as `![][image1]` plus `[image1]: <data:image/png;base64,...>` definitions; Pandoc's conversion writes them as files. Both end up in `assets/images/` named `<export-slug>-<n>.<ext>` and the links are rewritten.
+4. The text is split at Heading 1 lines (outside code fences). If there is exactly one Heading 1 and two or more Heading 2s, the Heading 1 is dropped as the book title and the Heading 2s become chapters, with every heading inside promoted one level. Text before the first chapter becomes `00-front-matter.md`.
+5. Each chapter is written as `NN-<slug>.md`. Bold markers and Google's backslash escapes are removed from the title line only. Horizontal rules are normalised to `---` and given a blank line above.
+6. Existing chapters are moved to `archive/<stamp>-manuscript/`, unless they are only the untouched sample chapters, which are deleted. The upload is moved to `archive/<stamp>-<name>`.
+7. The workflow commits as `github-actions[bot]`. A commit made with `GITHUB_TOKEN` does not trigger other workflows, so it runs `gh workflow run build-book.yml` explicitly, which is why the job needs `actions: write`.
+
+The importer deliberately keeps Google's backslash escapes and trailing double-space line breaks in body text: they render correctly and removing them can change meaning. Emoji are not removed either; they are listed in the import summary and the build then stops on them with file and line.
+
 ## Local build
 
 Needs Pandoc 3.x and a TeX Live with LuaLaTeX. Python 3.10+ with PyYAML.
@@ -37,6 +53,7 @@ Needs Pandoc 3.x and a TeX Live with LuaLaTeX. Python 3.10+ with PyYAML.
 ```bash
 python3 scripts/build.py validate
 python3 scripts/build.py build
+python3 scripts/import.py          # processes inbox/
 pip install pyyaml pytest && pytest -q
 ```
 

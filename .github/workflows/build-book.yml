@@ -79,6 +79,8 @@ jobs:
             gh release create latest --title "$TITLE (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download book.pdf or book.epub below."
           fi
           gh release upload latest dist/book.pdf dist/book.epub --clobber
-          echo "## Your book is ready" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Download it from the **Latest** release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/latest" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Your book is ready"
+            echo ""
+            echo "Download it from the **Latest** release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/latest"
+          } >> "$GITHUB_STEP_SUMMARY"
