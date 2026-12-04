@@ -31,6 +31,8 @@ The accent colour is written as six letters and digits, the way web designers wr
 
 Any colour picker on the web will show you the six-character code for a colour you like. Keep the quotes around it.
 
+The fonts and the exact page colours live in the `theme` folder rather than in the settings file. A page in your repository, `docs/changing-the-look.md`, explains how to change them one line at a time.
+
 ### Your cover
 
 The template ships with a plain placeholder cover so you can see where it goes. To use your own, upload a picture to `assets/images`, then change the `cover_image` line to its name. A portrait picture at least 1600 pixels wide looks sharp on every screen. For a 6x9 book, make it two units wide by three units tall.

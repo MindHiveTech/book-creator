@@ -10,6 +10,7 @@ Authors never need this file. It is for whoever looks after the template.
 | `manuscript/*.md` | One chapter per file, GitHub-flavoured Markdown, ordered by file name. The three shipped files are the author guide and double as the sample book. |
 | `assets/images/` | Author pictures. `cover.png` and `sample-figure.png` are generated placeholders. |
 | `theme/template.tex` | Pandoc LaTeX template. Light/dark colours, accent, fonts, headings, quotes, tables. |
+| `docs/changing-the-look.md` | Author-facing guide to the `book.yaml` look settings and to swapping fonts and colours in the theme files. Keep it in step with the `% ----` section names in `template.tex`. |
 | `theme/epub.css` | EPUB stylesheet. `{{accent}}` is substituted at build time. |
 | `theme/filters/pagebreak.lua` | Turns a `---` horizontal rule into a page break for PDF and EPUB. |
 | `theme/fonts/` | Libertinus Serif, Inter, JetBrains Mono (Regular, Bold, Italic, BoldItalic) with their OFL texts. |

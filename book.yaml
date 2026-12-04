@@ -9,7 +9,8 @@ year: 2026
 # Page size: 6x9 (standard paperback), letter, or a4
 size: 6x9
 
-# Look: light (dark text on a white page) or dark (light text on a dark page)
+# Look of the PDF: light (dark text on a white page) or dark (light text on a dark page).
+# E-readers choose their own colours for the EPUB.
 theme: light
 
 # Colour for chapter titles, headings and links. Six hex digits, in quotes.
