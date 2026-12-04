@@ -57,7 +57,7 @@ python3 scripts/import.py          # processes inbox/
 pip install pyyaml pytest && pytest -q
 ```
 
-Outputs land in `dist/`. The full-build test is skipped when Pandoc or LuaLaTeX is missing.
+Outputs land in `dist/`. If a local build fails at the very end with `cannot find file ''` while embedding fonts, LuaTeX's font cache holds an entry for a font folder that no longer exists (for example a deleted test copy of the repo). Run `luaotfload-tool --cache=erase` and build again. CI never hits this because each run starts with an empty cache. The full-build test is skipped when Pandoc or LuaLaTeX is missing.
 
 ## Adding a `book.yaml` key
 
