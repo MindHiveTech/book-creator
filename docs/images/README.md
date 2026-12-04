@@ -1,4 +1,4 @@
-Screenshots used by the top-level README, taken in a private copy of the template made with Use this template, in a browser window about 1280 pixels wide, with GitHub's dark theme.
+Screenshots used by the top-level README, taken in a private copy of the template made with Use this template, in a browser window about 1280 pixels wide, with GitHub's light theme, which is what a new account sees.
 
 - step-1-use-template.png: the template page with the Use this template menu open
 - step-1-new-repository.png: the Create a new repository form, name filled in, Private chosen
