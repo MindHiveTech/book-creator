@@ -12,7 +12,7 @@ Authors never need this file. It is for whoever looks after the template.
 | `theme/template.tex` | Pandoc LaTeX template. Light/dark colours, accent, fonts, headings, quotes, tables. |
 | `docs/changing-the-look.md` | Author-facing guide to the `book.yaml` look settings and to swapping fonts and colours in the theme files. Keep it in step with the `% ----` section names in `template.tex`. |
 | `theme/epub.css` | EPUB stylesheet. `{{accent}}` is substituted at build time. |
-| `theme/looks/` | Alternative Pandoc LaTeX templates. `book.yaml`'s `template` key (default `theme/template.tex`) selects one; `theme/variables.yaml`, when present, is passed with `--metadata-file` for that template's own settings. `plain.tex` is `pandoc -D latex`, unchanged. |
+| `theme/looks/` | Alternative Pandoc LaTeX templates. `book.yaml`'s `template` key (default `theme/template.tex`) selects one; `theme/variables.yaml`, when present, is passed with `--metadata-file` for that template's own settings. `plain.tex` is `pandoc -D latex`, unchanged; `eisvogel.tex` is Eisvogel 3.5.1 verbatim (BSD-3, licence alongside), update it from its releases page. |
 | `theme/filters/pagebreak.lua` | Turns a `---` horizontal rule into a page break for PDF and EPUB. |
 | `theme/fonts/` | Libertinus Serif, Inter, JetBrains Mono (Regular, Bold, Italic, BoldItalic) with their OFL texts. |
 | `scripts/build.py` | Entry point. `validate` or `build [--pdf] [--epub]`. |
@@ -32,7 +32,7 @@ Authors never need this file. It is for whoever looks after the template.
 4. Pandoc reads `gfm+smart+implicit_figures` and writes the PDF via `--pdf-engine=lualatex` with `theme/template.tex`, then the EPUB with `theme/epub.css`, `--split-level=1` and `--epub-cover-image` when a cover is set.
 5. In Actions, the `release` job force-moves the `latest` tag, creates or edits the `latest` release and uploads both files with `--clobber`.
 
-The build job runs inside `pandoc/latex:3.14` (Alpine, TeX Live, LuaLaTeX). It has no Python, so the first step is `apk add python3 py3-yaml`. The image lacks `titlesec`, `fancyhdr`, `etoolbox` and `tcolorbox`, which is why the template styles headings with `\@startsection` and `\@makechapterhead` and uses `framed` for quotes and shaded code. If you add a LaTeX package, check it is in the image's package list first or add a `tlmgr install` step.
+The build job runs inside `pandoc/extra:3.14` (Alpine, TeX Live, LuaLaTeX, plus the packages Eisvogel and most shared templates need, about 500 MB compressed). It has no Python, so the first step is `apk add python3 py3-yaml`. The standard template was written against the smaller `pandoc/latex` image and deliberately avoids `titlesec`, `fancyhdr`, `etoolbox` and `tcolorbox`, styling headings with `\@startsection` and `\@makechapterhead` and using `framed` for quotes and shaded code; keep it that way so the image could be swapped back. If you add a LaTeX package, check it is in the image first or add a `tlmgr install` step.
 
 `\newcounter{none}` in the template is deliberate: Pandoc wraps caption-less tables in `\def\LTcaptype{none}` and longtable 2024+ steps a counter of that name.
 

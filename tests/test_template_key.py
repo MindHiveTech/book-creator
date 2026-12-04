@@ -15,10 +15,11 @@ def test_default_template(book):
     assert not errors(book)
 
 
-def test_plain_look_is_accepted(book):
-    (book / "book.yaml").write_text("template: theme/looks/plain.tex\n", encoding="utf-8")
-    assert load_config(book / "book.yaml").template == "theme/looks/plain.tex"
-    assert not errors(book)
+def test_bundled_looks_are_accepted(book):
+    for look in ("plain", "eisvogel"):
+        (book / "book.yaml").write_text(f"template: theme/looks/{look}.tex\n", encoding="utf-8")
+        assert load_config(book / "book.yaml").template == f"theme/looks/{look}.tex"
+        assert not errors(book), look
 
 
 def test_missing_template_file_is_a_plain_error(book):

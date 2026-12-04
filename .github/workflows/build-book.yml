@@ -28,7 +28,7 @@ jobs:
     name: Typeset PDF and EPUB
     runs-on: ubuntu-latest
     container:
-      image: pandoc/latex:3.14
+      image: pandoc/extra:3.14
     steps:
       - name: Get the manuscript
         uses: actions/checkout@v4

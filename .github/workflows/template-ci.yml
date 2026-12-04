@@ -25,15 +25,22 @@ jobs:
     if: github.repository == 'MindHiveTech/book-creator'
     runs-on: ubuntu-latest
     container:
-      image: pandoc/latex:3.14
+      image: pandoc/extra:3.14
     steps:
       - uses: actions/checkout@v4
       - run: apk add --no-cache python3 py3-yaml
       - run: python3 scripts/build.py build
-      - name: The plain look also builds
+      - name: The plain and Eisvogel looks also build
         run: |
+          cp book.yaml book.yaml.orig
           printf '\ntemplate: theme/looks/plain.tex\n' >> book.yaml
           python3 scripts/build.py build --pdf --out dist-plain
+          cp book.yaml.orig book.yaml
+          printf '\ntemplate: theme/looks/eisvogel.tex\n' >> book.yaml
+          printf 'titlepage: true\ntoc-own-page: true\nbook: true\nclassoption: oneside\n' > theme/variables.yaml
+          python3 scripts/build.py build --pdf --out dist-eisvogel
+          cp book.yaml.orig book.yaml
+          rm book.yaml.orig theme/variables.yaml
       - name: Nothing from the source book remains
         run: |
           set -eu
