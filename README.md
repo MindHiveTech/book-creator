@@ -15,7 +15,9 @@ GitHub stores files in named folders it calls **repositories**. This page is a t
 - If you do not have a GitHub account yet, make a free one: [Creating an account on GitHub](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github).
 - At the top of this page press the green **Use this template** button, then **Create a new repository**. Give it a name (your book's title works well), choose **Private** if you do not want anyone else to see it, and press **Create repository**. Help page: [Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
 
-<!-- screenshot: docs/images/step-1-use-template.png — the "Use this template" button and the new-repository form -->
+![The Use this template button on the template page, with Create a new repository in its menu](docs/images/step-1-use-template.png)
+
+![The Create a new repository form with the name my-first-book filled in and Private chosen](docs/images/step-1-new-repository.png)
 
 Your copy starts building the sample book straight away. After a minute or two a green tick appears next to the latest change on the page. That tick is how you will always know a build worked.
 
@@ -23,7 +25,7 @@ Your copy starts building the sample book straight away. After a minute or two a
 
 Open the file called `book.yaml`. It is a short list of settings: title, subtitle, author, year, page size and a few more. Press the pencil icon to edit it, change the words after the colons, then press **Commit changes** twice. "Commit changes" is GitHub's name for Save. Help page: [Editing files](https://docs.github.com/en/repositories/working-with-files/managing-files/editing-files).
 
-<!-- screenshot: docs/images/step-2-book-yaml.png — book.yaml open in the editor with the title line highlighted -->
+![book.yaml open in the editor, with the title line selected and the Commit changes button at the top right](docs/images/step-2-book-yaml.png)
 
 Every setting is explained in the third chapter of the sample book and in the notes inside the file itself.
 
@@ -35,14 +37,15 @@ Your chapters live in the `manuscript` folder, one file per chapter. There are t
 
 **If you are starting fresh**, open the `manuscript` folder, open one of the three sample chapters, press the pencil icon, and replace the words with your own. To add a chapter, press **Add file > Create new file** and name it like the others: `04-your-chapter-name.md`. The numbers set the order. Help page: [Creating new files](https://docs.github.com/en/repositories/working-with-files/managing-files/creating-new-files).
 
-<!-- screenshot: docs/images/step-3-manuscript.png — the manuscript folder with the sample chapters and the Add file menu open -->
+![The manuscript folder with the three sample chapters and the Add file menu open, showing Create new file and Upload files](docs/images/step-3-manuscript.png)
 
 ### 4. Get your book
 
 Every time you save a chapter, a picture or the settings file, the book is rebuilt. A yellow dot next to the latest change means it is working; a green tick means it is done. On the right-hand side of the repository page, under **Releases**, click **Latest** and download `book.pdf`, `book.epub`, or both. Each new save replaces them, so **Latest** is always the newest version. Help page: [About releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases).
 
-<!-- screenshot: docs/images/step-4-green-tick.png — the commit row with the green tick -->
-<!-- screenshot: docs/images/step-5-release.png — the Latest release with book.pdf and book.epub -->
+![The repository page after a build, with a green tick next to the latest change](docs/images/step-4-green-tick.png)
+
+![The Latest release page listing book.epub and book.pdf under Assets](docs/images/step-5-release.png)
 
 That is the whole process. The rest of this page is for when you come back to make changes.
 

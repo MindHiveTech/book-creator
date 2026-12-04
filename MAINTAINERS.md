@@ -71,7 +71,7 @@ Outputs land in `dist/`. If a local build fails at the very end with `cannot fin
 
 - `pytest -q` passes and the sample book builds in Actions.
 - `grep -ri 'invisible team' .` returns nothing (CI also checks this).
-- Screenshots for the README's five steps are in `docs/images/` and the HTML comments in `README.md` are replaced with image links. Take them in a fresh repository made from the template, on a clean account, at a browser width of about 1200 px.
+- The README screenshots in `docs/images/` still match GitHub's interface. Retake them in a fresh copy of the template at a browser width of about 1280 px if GitHub has changed; `docs/images/README.md` lists each view.
 - Someone outside the lab has completed the five steps from the README alone.
 
 ## Known limits (v1)
