@@ -66,6 +66,8 @@ Your words now live in the `manuscript` folder, one file per chapter. There are 
 
 **For a bigger rewrite, keep writing where you wrote the book.** Make the changes in your word processor, export the whole book again, and upload the new export to `inbox` just like the first time. The chapters are replaced with the new version and the old ones are moved to `archive`, so nothing is lost.
 
+**For one chapter at a time, upload just that chapter.** If you keep one document per chapter, export the chapter you changed and upload it to `inbox`. A file with a single chapter heading replaces the chapter with the same title and leaves the others alone; a title that does not exist yet is added as a new chapter at the end.
+
 **One rule:** choose one home for your words. If you edit a chapter in the browser and later re-upload the whole book from your word processor, the browser edits are not in the new version. They are kept in `archive`, but you would have to copy them across by hand. Most people either keep the word processor as the master copy until the book is finished and then switch to the browser, or switch to the browser as soon as the first import is in.
 
 **Pictures.** Upload them to `assets/images` (**Add file > Upload files**). Picture file names must not contain spaces. Then mention the picture in your chapter as `![What the picture shows](assets/images/your-file.png)`; the words in the square brackets become the caption.

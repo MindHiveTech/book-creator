@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .config import load_config
 from .validate import is_emoji
 
 SAMPLE_CHAPTERS = {"01-start-here.md", "02-writing-your-book.md", "03-when-you-are-ready.md"}
@@ -92,11 +93,14 @@ def docx_to_markdown(path: Path, workdir: Path) -> str:
     return out.read_text(encoding="utf-8")
 
 
-def split_lines(text: str) -> tuple[list[tuple[int, str, list[str]]], list[str], list[str]]:
-    """Split into (level, title, body_lines) per heading-1 chapter, plus preamble and notes.
+def split_lines(text: str, promote_title: bool = True, title_slug: str | None = None
+                ) -> tuple[list[tuple[int, str, list[str]]], list[str], list[str]]:
+    """Split into (level, title, body_lines) per chapter, plus preamble and notes.
 
-    If the document has one heading-1 and several heading-2s, the heading-1 is
-    taken as the book title and the heading-2s become chapters.
+    Chapters are the heading-1 lines. A document with one heading-1 and
+    several heading-2s is read as "book title, then chapters" when
+    promote_title is set (the first import) or when that heading matches the
+    title in book.yaml; otherwise the single heading-1 is one chapter.
     """
     lines = text.splitlines()
     notes: list[str] = []
@@ -116,11 +120,12 @@ def split_lines(text: str) -> tuple[list[tuple[int, str, list[str]]], list[str],
     h1 = [h for h in headings if h[1] == 1]
     h2 = [h for h in headings if h[1] == 2]
     if len(h1) == 1 and len(h2) >= 2:
-        chapter_level = 2
         title = clean_heading_text(h1[0][2])
-        notes.append(f"The single top-level heading `{title}` was treated as the book title (set it in "
-                     f"book.yaml) and the second-level headings became chapters.")
-        lines[h1[0][0]] = ""
+        if promote_title or (title_slug and slugify(title) == title_slug):
+            chapter_level = 2
+            notes.append(f"The single top-level heading `{title}` was treated as the book title (set it in "
+                         f"book.yaml) and the second-level headings became chapters.")
+            lines[h1[0][0]] = ""
 
     cuts = [h[0] for h in headings if h[1] == chapter_level]
     if not cuts:
@@ -159,11 +164,8 @@ def tidy(body: list[str]) -> tuple[list[str], list[str]]:
     return out, notes
 
 
-def extract_images(root: Path, text: str, prefix: str, source_dir: Path,
-                   report: ImportReport) -> str:
-    """Replace embedded or exported pictures with files in assets/images/."""
-    images_dir = root / "assets" / "images"
-    images_dir.mkdir(parents=True, exist_ok=True)
+def strip_image_defs(text: str) -> tuple[str, dict[str, str]]:
+    """Pull `[image1]: <data:...>` definitions (Google's export) out of the text."""
     defs: dict[str, str] = {}
     kept: list[str] = []
     for line in text.splitlines():
@@ -172,7 +174,18 @@ def extract_images(root: Path, text: str, prefix: str, source_dir: Path,
             defs[m.group(1).lower()] = m.group(2)
         else:
             kept.append(line)
-    text = "\n".join(kept)
+    return "\n".join(kept), defs
+
+
+def replace_images(root: Path, text: str, defs: dict[str, str], prefix: str, source_dir: Path,
+                   report: ImportReport) -> str:
+    """Save embedded or exported pictures as assets/images/<prefix>-<n> and rewrite the links.
+
+    Pictures are numbered per chapter, so uploading the same chapter again
+    overwrites its own pictures instead of adding new ones.
+    """
+    images_dir = root / "assets" / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
     counter = [0]
 
     def save(target: str, alt: str) -> str | None:
@@ -221,20 +234,37 @@ def extract_images(root: Path, text: str, prefix: str, source_dir: Path,
     return re.sub(r"(!\[([^\]]+)\]\([^)]*\))\n\n\2\n", r"\1\n", text)
 
 
-def archive_existing(root: Path, stamp: str, report: ImportReport) -> None:
-    manuscript = root / "manuscript"
+def trim_blank(lines: list[str]) -> list[str]:
+    """Drop leading and trailing blank lines."""
+    start, end = 0, len(lines)
+    while start < end and not lines[start].strip():
+        start += 1
+    while end > start and not lines[end - 1].strip():
+        end -= 1
+    return lines[start:end]
+
+
+def existing_chapters(manuscript: Path) -> list[Path]:
     manuscript.mkdir(exist_ok=True)
-    existing = [p for p in manuscript.iterdir() if p.suffix.lower() == ".md"]
-    if not existing:
-        return
-    if {p.name for p in existing} <= SAMPLE_CHAPTERS:
-        for p in existing:
-            p.unlink()
-        report.notes.append("The three sample chapters were removed.")
+    return sorted(p for p in manuscript.iterdir() if p.suffix.lower() == ".md")
+
+
+def chapter_slug(path: Path) -> str:
+    """`03-the-middle.md` -> `the-middle`, so titles can be matched to files."""
+    return re.sub(r"^\d+-", "", path.stem)
+
+
+def chapter_number(path: Path) -> int | None:
+    m = re.match(r"^(\d+)-", path.name)
+    return int(m.group(1)) if m else None
+
+
+def archive_files(root: Path, stamp: str, files: list[Path], report: ImportReport) -> None:
+    if not files:
         return
     dest = root / "archive" / f"{stamp}-manuscript"
-    dest.mkdir(parents=True)
-    for p in existing:
+    dest.mkdir(parents=True, exist_ok=True)
+    for p in files:
         shutil.move(str(p), dest / p.name)
         report.archived.append(f"manuscript/{p.name} -> archive/{dest.name}/{p.name}")
 
@@ -242,6 +272,12 @@ def archive_existing(root: Path, stamp: str, report: ImportReport) -> None:
 def import_file(root: Path, path: Path, stamp: str | None = None) -> ImportReport:
     stamp = stamp or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M")
     report = ImportReport(source=path.relative_to(root).as_posix())
+    manuscript = root / "manuscript"
+    existing = existing_chapters(manuscript)
+    fresh = {p.name for p in existing} <= SAMPLE_CHAPTERS   # nothing of the author's yet
+    title_slug = slugify(load_config(root / "book.yaml").title)
+    book_slug = slugify(path.stem, "book")
+
     with tempfile.TemporaryDirectory() as tmp:
         workdir = Path(tmp)
         if path.suffix.lower() == ".docx":
@@ -250,39 +286,60 @@ def import_file(root: Path, path: Path, stamp: str | None = None) -> ImportRepor
         else:
             text = path.read_text(encoding="utf-8")
             source_dir = path.parent
-        book_slug = slugify(path.stem, "book")
-        text = extract_images(root, text, book_slug, source_dir, report)
+        text, defs = strip_image_defs(text)
+        chapters, preamble, notes = split_lines(text, promote_title=fresh, title_slug=title_slug)
+        report.notes += notes
 
-    chapters, preamble, notes = split_lines(text)
-    report.notes += notes
-    archive_existing(root, stamp, report)
-    manuscript = root / "manuscript"
-    width = 3 if len(chapters) >= 100 else 2
+        def write_chapter(name: str, title: str, body: list[str], prefix: str) -> None:
+            body_text = replace_images(root, "\n".join(body), defs, prefix, source_dir, report)
+            body_lines, fixes = tidy(body_text.splitlines())
+            (manuscript / name).write_text(f"# {title}\n\n" + "\n".join(body_lines).strip() + "\n",
+                                           encoding="utf-8")
+            report.chapters.append(name)
+            report.notes += fixes
 
-    if not chapters:
-        preamble = []  # the whole text becomes the one chapter below
-    if any(l.strip() for l in preamble):
-        body, fixes = tidy(preamble)
-        (manuscript / "00-front-matter.md").write_text(
-            "# Front Matter\n\n" + "\n".join(body).strip() + "\n", encoding="utf-8")
-        report.chapters.append("00-front-matter.md")
-        report.notes += fixes
-        report.notes.append("Text before the first chapter heading went into `00-front-matter.md`. "
-                            "Rename its title, or delete the file if it is not needed.")
-    if not chapters:
-        body, fixes = tidy(text.splitlines())
-        name = f"{'1'.zfill(width)}-{book_slug}.md"
-        (manuscript / name).write_text(f"# {path.stem}\n\n" + "\n".join(body).strip() + "\n", encoding="utf-8")
-        report.chapters.append(name)
-        report.notes += fixes
-    for n, (_, title, body) in enumerate(chapters, start=1):
-        body, fixes = tidy(body)
-        name = f"{str(n).zfill(width)}-{slugify(title)}.md"
-        (manuscript / name).write_text(f"# {title}\n\n" + "\n".join(body).strip() + "\n", encoding="utf-8")
-        report.chapters.append(name)
-        report.notes += fixes
+        if len(chapters) == 1 and not fresh:
+            # One chapter: update the chapter with the same title, or add it at the end.
+            _, title, body = chapters[0]
+            if any(l.strip() for l in preamble):
+                body = trim_blank(preamble) + [""] + trim_blank(body)
+                report.notes.append("Text above the chapter heading was kept at the top of the chapter.")
+            slug = slugify(title)
+            match = next((p for p in existing if chapter_slug(p) == slug), None)
+            if match is not None:
+                archive_files(root, stamp, [match], report)
+                write_chapter(match.name, title, body, slug)
+                report.notes.append(f"`{match.name}` was replaced, because the upload's chapter title matches "
+                                    f"it. The other chapters were not touched.")
+            else:
+                numbers = [n for n in (chapter_number(p) for p in existing) if n is not None]
+                nxt = max(numbers, default=0) + 1
+                name = f"{str(nxt).zfill(max(2, len(str(nxt))))}-{slug}.md"
+                write_chapter(name, title, body, slug)
+                report.notes.append(f"`{name}` was added after the existing chapters, because no chapter had "
+                                    f"that title. Rename the file to change its place in the book.")
+        else:
+            # Whole book: everything already in manuscript/ is replaced.
+            if fresh:
+                for p in existing:
+                    p.unlink()
+                if existing:
+                    report.notes.append("The three sample chapters were removed.")
+            else:
+                archive_files(root, stamp, existing, report)
+            width = 3 if len(chapters) >= 100 else 2
+            if not chapters:
+                preamble = []  # the whole text becomes the one chapter below
+            if any(l.strip() for l in preamble):
+                write_chapter("00-front-matter.md", "Front Matter", preamble, "front-matter")
+                report.notes.append("Text before the first chapter heading went into `00-front-matter.md`. "
+                                    "Rename its title, or delete the file if it is not needed.")
+            if not chapters:
+                write_chapter(f"{'1'.zfill(width)}-{book_slug}.md", path.stem, text.splitlines(), book_slug)
+            for n, (_, title, body) in enumerate(chapters, start=1):
+                write_chapter(f"{str(n).zfill(width)}-{slugify(title)}.md", title, body, slugify(title))
+
     report.notes = sorted(set(report.notes), key=report.notes.index)
-
     emoji_lines = [(c, i) for c in report.chapters
                    for i, l in enumerate((manuscript / c).read_text(encoding="utf-8").splitlines(), 1)
                    if any(is_emoji(ch) for ch in l)]

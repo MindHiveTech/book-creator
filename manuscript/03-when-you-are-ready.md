@@ -51,6 +51,8 @@ For small changes, edit in the browser. Open the chapter, press the pencil icon,
 
 For a bigger rewrite, keep working where you wrote the book, export the whole thing again, and upload the new export to `inbox` just as you did the first time. The chapters are replaced with the new version and the old ones are moved to the `archive` folder, so nothing is lost.
 
+If you keep one document per chapter, you can export only the chapter you changed and upload that. A file with a single chapter heading replaces the chapter with the same title and leaves the others alone; a title that does not exist yet becomes a new chapter at the end of the book.
+
 Choose one home for your words, though. If you edit a chapter in the browser and later upload a fresh export from your word processor, the browser edits are not in the new version. They are still in `archive`, but you would have to copy them across by hand. Most people keep the word processor as the master copy until the book is finished, then switch to the browser for the final tidying.
 
 ## What happens when you save

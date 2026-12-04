@@ -52,13 +52,13 @@ def test_import_google_export(book):
 
     ch1 = (book / "manuscript" / "01-1-the-beginning.md").read_text(encoding="utf-8")
     assert ch1.startswith("# 1. The Beginning\n\n")
-    assert "![](assets/images/my-great-book-1.png)" in ch1
+    assert "![](assets/images/1-the-beginning-1.png)" in ch1
     assert "Right above a rule\n\n---\n" in ch1
     assert "[image1]:" not in ch1
-    assert (book / "assets" / "images" / "my-great-book-1.png").read_bytes()[:4] == b"\x89PNG"
-    assert report.images == ["my-great-book-1.png", "my-great-book-2.png"]
+    assert (book / "assets" / "images" / "1-the-beginning-1.png").read_bytes()[:4] == b"\x89PNG"
+    assert report.images == ["1-the-beginning-1.png", "chapter-two-what-s-next-1.png"]
     assert any("has no description" in w for w in report.warnings)
-    assert not any("my-great-book-2.png" in w and "description" in w for w in report.warnings)
+    assert not any("chapter-two-what-s-next-1.png" in w and "description" in w for w in report.warnings)
 
     # the export itself is archived, nothing is left in the inbox
     assert not (book / "inbox" / "My Great Book.md").exists()
@@ -72,9 +72,9 @@ def test_import_google_export(book):
 def test_import_archives_edited_chapters(book):
     (book / "manuscript" / "05-mine.md").write_text("# Mine\n\nKeep me.\n", encoding="utf-8")
     (book / "inbox").mkdir()
-    (book / "inbox" / "new.md").write_text("# Only\n\ntext\n", encoding="utf-8")
+    (book / "inbox" / "new.md").write_text("# One\n\ntext\n\n# Two\n\nmore\n", encoding="utf-8")
     report = import_file(book, book / "inbox" / "new.md", stamp="20260101-0000")
-    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-only.md"]
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-one.md", "02-two.md"]
     archived = book / "archive" / "20260101-0000-manuscript"
     assert sorted(p.name for p in archived.iterdir()) == ["01-start-here.md", "02-writing-your-book.md",
                                                            "03-when-you-are-ready.md", "05-mine.md"]
@@ -112,5 +112,69 @@ def test_import_docx(book, tmp_path):
     subprocess.run(["pandoc", str(src), f"--resource-path={book}", "-o", str(book / "inbox" / "From Word.docx")], check=True)
     report = import_file(book, book / "inbox" / "From Word.docx", stamp="20260101-0000")
     assert report.chapters == ["01-one.md", "02-two.md"]
-    assert report.images == ["from-word-1.png"]
-    assert "![Pic](assets/images/from-word-1.png)" in (book / "manuscript" / "01-one.md").read_text(encoding="utf-8")
+    assert report.images == ["one-1.png"]
+    assert "![Pic](assets/images/one-1.png)" in (book / "manuscript" / "01-one.md").read_text(encoding="utf-8")
+
+
+def real_book(book: Path) -> None:
+    """A manuscript the author has already imported or edited (not the samples)."""
+    for p in (book / "manuscript").iterdir():
+        p.unlink()
+    (book / "manuscript" / "01-the-start.md").write_text("# The Start\n\nold start\n", encoding="utf-8")
+    (book / "manuscript" / "02-the-middle.md").write_text("# The Middle\n\nold middle\n", encoding="utf-8")
+    (book / "manuscript" / "03-the-end.md").write_text("# The End\n\nold end\n", encoding="utf-8")
+
+
+def test_single_chapter_upload_replaces_matching_chapter(book):
+    real_book(book)
+    (book / "inbox").mkdir()
+    (book / "inbox" / "middle v2.md").write_text(
+        f"# **The Middle**\n\nnew middle\n\n## A section\n\n## Another\n\n![Pic][image1]\n\n"
+        f"[image1]: <data:image/png;base64,{PNG_B64}>\n", encoding="utf-8")
+    report = import_file(book, book / "inbox" / "middle v2.md", stamp="20260101-0000")
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-the-start.md", "02-the-middle.md", "03-the-end.md"]
+    middle = (book / "manuscript" / "02-the-middle.md").read_text(encoding="utf-8")
+    assert "new middle" in middle and "## A section" in middle   # sections were not promoted to chapters
+    assert "![Pic](assets/images/the-middle-1.png)" in middle
+    assert (book / "manuscript" / "01-the-start.md").read_text(encoding="utf-8") == "# The Start\n\nold start\n"
+    assert any("02-the-middle.md` was replaced" in n for n in report.notes)
+    assert (book / "archive" / "20260101-0000-manuscript" / "02-the-middle.md").read_text(encoding="utf-8") == "# The Middle\n\nold middle\n"
+    assert not (book / "archive" / "20260101-0000-manuscript" / "01-the-start.md").exists()
+
+
+def test_single_new_chapter_is_added_at_the_end(book):
+    real_book(book)
+    (book / "inbox").mkdir()
+    (book / "inbox" / "epilogue.md").write_text("A note above.\n\n# Epilogue\n\nlast words\n", encoding="utf-8")
+    report = import_file(book, book / "inbox" / "epilogue.md", stamp="20260101-0000")
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-the-start.md", "02-the-middle.md", "03-the-end.md", "04-epilogue.md"]
+    text = (book / "manuscript" / "04-epilogue.md").read_text(encoding="utf-8")
+    assert text.startswith("# Epilogue\n\nA note above.\n\nlast words")
+    assert any("04-epilogue.md` was added" in n for n in report.notes)
+    assert not (book / "archive" / "20260101-0000-manuscript").exists()
+
+
+def test_whole_book_reupload_replaces_everything(book):
+    real_book(book)
+    (book / "inbox").mkdir()
+    (book / "inbox" / "book.md").write_text("# The Start\n\nv2\n\n# The End\n\nv2\n", encoding="utf-8")
+    import_file(book, book / "inbox" / "book.md", stamp="20260101-0000")
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-the-start.md", "02-the-end.md"]
+    assert sorted(p.name for p in (book / "archive" / "20260101-0000-manuscript").iterdir()) == ["01-the-start.md", "02-the-middle.md", "03-the-end.md"]
+
+
+def test_title_heading_is_promoted_after_first_import_only_when_it_matches_book_yaml(book):
+    real_book(book)
+    (book / "book.yaml").write_text('title: "My Memoir"\n', encoding="utf-8")
+    (book / "inbox").mkdir()
+    (book / "inbox" / "whole.md").write_text("# My Memoir\n\n## The Start\n\nv3\n\n## The End\n\nv3\n", encoding="utf-8")
+    import_file(book, book / "inbox" / "whole.md", stamp="20260101-0000")
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-the-start.md", "02-the-end.md"]
+
+
+def test_first_import_of_one_chapter_book_replaces_samples(book):
+    (book / "inbox").mkdir()
+    (book / "inbox" / "short.md").write_text("# Only Chapter\n\ntext\n", encoding="utf-8")
+    report = import_file(book, book / "inbox" / "short.md", stamp="20260101-0000")
+    assert sorted(p.name for p in (book / "manuscript").iterdir()) == ["01-only-chapter.md"]
+    assert "The three sample chapters were removed." in report.notes
