@@ -75,6 +75,31 @@ Also in `theme/template.tex`:
 
 `theme/epub.css` is a short stylesheet. The `{{accent}}` marker is replaced by your accent colour at build time, so leave it as it is. The fonts named there are only suggestions: e-readers substitute their own, and most let the reader pick. The parts worth touching are the `h1` and `h2` lines (chapter and section headings) and `blockquote` (quotations).
 
+## Level three: a ready-made look from somewhere else
+
+You do not have to design a look yourself. The PDF is typeset by Pandoc, a widely used tool, and people share Pandoc templates that give a whole book a finished design in one go. Pick one, put it in the `theme/looks` folder, and point `book.yaml` at it.
+
+### Where to look
+
+- **Eisvogel** ([github.com/Wandmalfarbe/pandoc-latex-template](https://github.com/Wandmalfarbe/pandoc-latex-template)) is the most used one: a clean modern design with a coloured title page and a book mode. Free to use (BSD licence) and kept up to date with current Pandoc.
+- **Pandoc's own list of user-contributed templates** ([github.com/jgm/pandoc/wiki/User-contributed-templates](https://github.com/jgm/pandoc/wiki/User-contributed-templates)) has sections for books, theses and reports. Quality and upkeep vary, so prefer ones that have been updated recently and say which licence they use.
+- **The Typora theme gallery** ([theme.typora.io](https://theme.typora.io/)) is a different kind of resource: about two hundred looks for the Typora writing app, each one a short stylesheet. They cannot be dropped into the PDF build, but they are a good way to find a combination of fonts and colours you like, and their stylesheets are close enough to `theme/epub.css` that a technical friend can carry one across. The look of this template's predecessor started life as two of them, Drake and Scrolls.
+
+Whatever you choose, check its licence. Anything marked MIT, BSD, Apache or Creative Commons is fine to use in a book you sell. If a theme shows no licence at all, ask its author before using it.
+
+### How to use a Pandoc template
+
+1. Download the template's `.tex` file (Eisvogel's is `eisvogel.latex`; rename it so it ends in `.tex`). Upload it to `theme/looks` with **Add file > Upload files**.
+2. Add one line to `book.yaml`: `template: theme/looks/eisvogel.tex` (your file's name). Save.
+3. Most templates have settings of their own, such as a title-page colour or a background picture. Put those in a new file called `theme/variables.yaml`, one `name: value` per line, using the names from the template's own instructions. The build passes that file to Pandoc whenever it exists.
+4. Wait for the tick and download the PDF.
+
+What to expect: the title, author, year, page size and contents page from `book.yaml` carry over, because every Pandoc template understands those. The `theme`, `accent_color` and `cover_image` settings belong to the standard look and are ignored by other templates; use the template's own settings instead. Page breaks (`---`) and pictures work the same. The EPUB is not affected at all; it keeps using `theme/epub.css`.
+
+If the tick turns red after switching, the template may need a LaTeX package the build does not have, or it may be written for an older Pandoc. Remove the `template` line from `book.yaml` to go back to the standard look, and ask on the template's own page.
+
+The folder already contains one alternative, `theme/looks/plain.tex`: Pandoc's default design, plain black text with no colour, for people who want the most conventional page possible.
+
 ## If you get lost
 
 The original of every theme file is on the template page: [theme/template.tex](https://github.com/MindHiveTech/book-creator/blob/main/theme/template.tex) and [theme/epub.css](https://github.com/MindHiveTech/book-creator/blob/main/theme/epub.css). Open the file there, press the copy icon above it, then replace the whole contents of your copy and save. Your book is unaffected; only the styling returns to the default.

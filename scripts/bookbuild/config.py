@@ -13,7 +13,7 @@ from pathlib import Path
 import yaml
 
 KNOWN_KEYS = ("title", "subtitle", "author", "year", "size", "theme",
-              "accent_color", "cover_image", "toc")
+              "accent_color", "cover_image", "toc", "template")
 
 SIZES = {
     # name: (geometry options)
@@ -34,6 +34,7 @@ DEFAULTS = {
     "accent_color": "2F6F8F",
     "cover_image": "",
     "toc": True,
+    "template": "theme/template.tex",
 }
 
 
@@ -48,6 +49,7 @@ class BookConfig:
     accent_color: str  # six hex digits, no leading '#'
     cover_image: str   # path relative to repo root, or ''
     toc: bool
+    template: str = "theme/template.tex"  # Pandoc LaTeX template, relative to repo root
     warnings: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
 
@@ -154,6 +156,7 @@ def load_config(path: Path) -> BookConfig:
         accent_color=accent,
         cover_image=_as_text(merged["cover_image"]).replace("\\", "/"),
         toc=toc,
+        template=_as_text(merged["template"]).replace("\\", "/") or DEFAULTS["template"],
         warnings=warnings,
         errors=errors,
     )

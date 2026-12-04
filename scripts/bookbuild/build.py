@@ -39,19 +39,25 @@ def epub_stylesheet(root: Path, build_dir: Path, config: BookConfig) -> Path:
 
 
 def common_args(root: Path, source: Path, config: BookConfig) -> list[str]:
-    return [
+    args = [
         "pandoc", str(source), "-f", INPUT_FORMAT,
         f"--resource-path={root}:{root / 'manuscript'}",
         f"--lua-filter={root / 'theme' / 'filters' / 'pagebreak.lua'}",
         "--top-level-division=chapter",
         *config.pandoc_metadata(root),
     ]
+    # Extra settings for the PDF template (mainly for ready-made looks from
+    # elsewhere, which have their own options). Absent in a fresh copy.
+    variables = root / "theme" / "variables.yaml"
+    if variables.is_file():
+        args.append(f"--metadata-file={variables}")
+    return args
 
 
 def build_pdf(root: Path, source: Path, config: BookConfig, out: Path) -> None:
     cmd = common_args(root, source, config) + [
         "--pdf-engine=lualatex",
-        f"--template={root / 'theme' / 'template.tex'}",
+        f"--template={root / config.template}",
         "--syntax-highlighting=idiomatic",
         *config.pandoc_pdf_variables(root),
         "-o", str(out),

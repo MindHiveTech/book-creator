@@ -12,6 +12,7 @@ Authors never need this file. It is for whoever looks after the template.
 | `theme/template.tex` | Pandoc LaTeX template. Light/dark colours, accent, fonts, headings, quotes, tables. |
 | `docs/changing-the-look.md` | Author-facing guide to the `book.yaml` look settings and to swapping fonts and colours in the theme files. Keep it in step with the `% ----` section names in `template.tex`. |
 | `theme/epub.css` | EPUB stylesheet. `{{accent}}` is substituted at build time. |
+| `theme/looks/` | Alternative Pandoc LaTeX templates. `book.yaml`'s `template` key (default `theme/template.tex`) selects one; `theme/variables.yaml`, when present, is passed with `--metadata-file` for that template's own settings. `plain.tex` is `pandoc -D latex`, unchanged. |
 | `theme/filters/pagebreak.lua` | Turns a `---` horizontal rule into a page break for PDF and EPUB. |
 | `theme/fonts/` | Libertinus Serif, Inter, JetBrains Mono (Regular, Bold, Italic, BoldItalic) with their OFL texts. |
 | `scripts/build.py` | Entry point. `validate` or `build [--pdf] [--epub]`. |
@@ -59,6 +60,10 @@ pip install pyyaml pytest && pytest -q
 ```
 
 Outputs land in `dist/`. If a local build fails at the very end with `cannot find file ''` while embedding fonts, LuaTeX's font cache holds an entry for a font folder that no longer exists (for example a deleted test copy of the repo). Run `luaotfload-tool --cache=erase` and build again. CI never hits this because each run starts with an empty cache. The full-build test is skipped when Pandoc or LuaLaTeX is missing.
+
+## Alternative templates
+
+`book.yaml` accepts `template: <path>.tex` inside the repository. The build still passes the standard look's variables (`accent`, `dark`, `fontsdir`, `geometry`, `cover-image`), which other templates ignore, plus the usual Pandoc metadata (`title`, `author`, `date`, `toc`). Anything a third-party template needs beyond that goes in `theme/variables.yaml`. The validator checks that the file exists and is a `.tex` file in the repository; it does not check that the template compiles. `theme/looks/plain.tex` is Pandoc's default template and is the reference for what a working template must define (`\tightlist`, `\pandocbounded`, the `Shaded` environment, `listings` support).
 
 ## Adding a `book.yaml` key
 

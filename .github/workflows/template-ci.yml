@@ -30,6 +30,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: apk add --no-cache python3 py3-yaml
       - run: python3 scripts/build.py build
+      - name: The plain look also builds
+        run: |
+          printf '\ntemplate: theme/looks/plain.tex\n' >> book.yaml
+          python3 scripts/build.py build --pdf --out dist-plain
       - name: Nothing from the source book remains
         run: |
           set -eu

@@ -63,6 +63,20 @@ def validate(root: Path, config: BookConfig) -> list[Problem]:
             "cover_image line to build without a cover.",
         ))
 
+    template = (root / config.template)
+    if not config.template.endswith(".tex") or ".." in config.template.split("/"):
+        problems.append(Problem(
+            "error", "book.yaml", None,
+            f"`template` is `{config.template}`, which is not a .tex file inside this repository.",
+            "Point it at a file such as theme/looks/plain.tex, or delete the line to use the standard look.",
+        ))
+    elif not template.is_file():
+        problems.append(Problem(
+            "error", "book.yaml", None,
+            f"`template` points to `{config.template}`, but there is no file there.",
+            "Check the folder and file name (capital letters count), or delete the line to use the standard look.",
+        ))
+
     manuscript = root / "manuscript"
     chapters = chapter_files(manuscript)
     if not chapters:

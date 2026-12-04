@@ -77,7 +77,7 @@ Your words now live in the `manuscript` folder, one file per chapter. There are 
 
 **Removing the sample chapters.** If you started fresh and still have them, open each one, use the **...** menu, then **Delete file**. Help page: [Deleting files in a repository](https://docs.github.com/en/repositories/working-with-files/managing-files/deleting-files-in-a-repository).
 
-**Changing the look.** Light or dark page, accent colour, page size, cover and whether there is a contents page are all settings in `book.yaml`, safe to change at any time. The fonts and the exact colours live in the `theme` folder and are a step up: one line at a time, and the tick tells you if it went wrong. [Changing the look of your book](docs/changing-the-look.md) walks through both levels.
+**Changing the look.** Light or dark page, accent colour, page size, cover and whether there is a contents page are all settings in `book.yaml`, safe to change at any time. The fonts and the exact colours live in the `theme` folder and are a step up: one line at a time, and the tick tells you if it went wrong. There are also ready-made looks shared by other Pandoc users that you can drop in whole. [Changing the look of your book](docs/changing-the-look.md) walks through all of it.
 
 **If you would like a bigger editor with a live preview**, press the full stop key (`.`) while looking at your repository. GitHub opens its browser-based editor in a new tab, with the file list on the left and a preview you can open next to the text. It needs no installation and saves back to the same place. Help page: [Using VS Code for the Web from GitHub](https://docs.github.com/en/codespaces/the-githubdev-web-based-editor). It is optional; the pencil icon does everything you need.
 
